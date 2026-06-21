@@ -1,24 +1,24 @@
 from tools.fakers import fake
-from locust import HttpUser, task, between
+from locust import User, task, between
+from clients.http.gateway.accounts.client import build_accounts_gateway_locust_http_client, AccountsGatewayHTTPClient
+from clients.http.gateway.users.client import build_users_gateway_locust_http_client, UsersGatewayHTTPClient
+from clients.http.gateway.accounts.schema import OpenDebitCardAccountResponseSchema
+from clients.http.gateway.users.schema import CreateUserResponseSchema
 
 
-class OpenDebitCardAccountScenarioUser(HttpUser):
+class OpenDebitCardAccountScenarioUser(User):
     wait_time = between(1, 3)
-    user_data: dict
+    user_response: CreateUserResponseSchema
+    user_client: UsersGatewayHTTPClient
+    account_client: AccountsGatewayHTTPClient
 
     def on_start(self):
-        request = {
-            "email": fake.email(),
-            "lastName": fake.last_name(),
-            "firstName": fake.first_name(),
-            "middleName": fake.middle_name(),
-            "phoneNumber": fake.phone_number()
-        }
-        self.user_data = self.client.post('/api/v1/users', json=request).json()
+        self.user_client = build_users_gateway_locust_http_client(self.environment)
+        self.user_response = self.user_client.create_user()
     
     @task
     def open_debit_card(self):
-        self.client.post(
-            '/api/v1/accounts/open-debit-card-account',
-            json={'user_id': self.user_data['user']['id']}
+        self.account_client = build_accounts_gateway_locust_http_client(self.environment)
+        self.account_client.open_debit_card_account(
+            user_id=self.user_response.user.id
         )
