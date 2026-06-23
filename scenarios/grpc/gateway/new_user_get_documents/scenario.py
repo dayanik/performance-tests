@@ -1,24 +1,23 @@
-from locust import User, between, task
+from locust import task
 
-# Импортируем схемы ответов, чтобы типизировать shared state
-from clients.http.gateway.accounts.schema import OpenSavingsAccountResponseSchema
-from clients.http.gateway.locust import GatewayHTTPSequentialTaskSet
-from clients.http.gateway.users.schema import CreateUserResponseSchema
+from clients.grpc.gateway.locust import GatewayGRPCSequentialTaskSet
+from contracts.services.gateway.accounts.rpc_open_savings_account_pb2 import OpenSavingsAccountResponse
+from contracts.services.gateway.users.rpc_create_user_pb2 import CreateUserResponse
+from tools.locust.user import LocustBaseUser
 
 
-class GetDocumentsSequentialTaskSet(GatewayHTTPSequentialTaskSet):
+class GetDocumentsSequentialTaskSet(GatewayGRPCSequentialTaskSet):
     """
     Нагрузочный сценарий, который последовательно:
     1. Создаёт нового пользователя.
     2. Открывает сберегательный счёт.
     3. Получает документы по счёту (тариф и контракт).
 
-    Использует базовый GatewayHTTPSequentialTaskSet и уже созданных в нём API клиентов.
+    Использует базовый GatewayGRPCSequentialTaskSet и уже созданных в нём API клиентов.
     """
 
-    # Shared state — сохраняем результаты запросов для дальнейшего использования
-    create_user_response: CreateUserResponseSchema | None = None
-    open_savings_account_response: OpenSavingsAccountResponseSchema | None = None
+    create_user_response: CreateUserResponse | None = None
+    open_savings_account_response: OpenSavingsAccountResponse | None = None
 
     @task
     def create_user(self):
@@ -34,7 +33,7 @@ class GetDocumentsSequentialTaskSet(GatewayHTTPSequentialTaskSet):
         Проверяем, что предыдущий шаг был успешным.
         """
         if not self.create_user_response:
-            return  # Если пользователь не был создан, нет смысла продолжать
+            return
 
         self.open_savings_account_response = self.accounts_gateway_client.open_savings_account(
             user_id=self.create_user_response.user.id
@@ -46,7 +45,7 @@ class GetDocumentsSequentialTaskSet(GatewayHTTPSequentialTaskSet):
         Получаем документы, если счёт был успешно открыт.
         """
         if not self.open_savings_account_response:
-            return  # Если счёт не открыт, запрос документов невозможен
+            return
 
         self.documents_gateway_client.get_tariff_document(
             account_id=self.open_savings_account_response.account.id
@@ -56,10 +55,8 @@ class GetDocumentsSequentialTaskSet(GatewayHTTPSequentialTaskSet):
         )
 
 
-class GetDocumentsScenarioUser(User):
+class GetDocumentsScenarioUser(LocustBaseUser):
     """
     Пользователь Locust, исполняющий последовательный сценарий получения документов.
     """
-    host = "localhost"
     tasks = [GetDocumentsSequentialTaskSet]
-    wait_time = between(1, 3)  # Имитируем паузы между выполнением сценариев
