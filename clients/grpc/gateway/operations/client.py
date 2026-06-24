@@ -104,7 +104,7 @@ class OperationsGatewayGRPCClient(GRPCClient):
     
     def get_operations(self, account_id: str) -> GetOperationsResponse:
         request = GetOperationsRequest(account_id=account_id)
-        return self.get_operations(request)
+        return self.get_operations_api(request)
     
     def get_operations_summary(self, account_id: str) -> GetOperationsSummaryResponse:
         request = GetOperationsSummaryRequest(account_id=account_id)
