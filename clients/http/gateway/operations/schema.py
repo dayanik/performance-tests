@@ -39,7 +39,7 @@ class OperationReceiptSchema(BaseModel):
 
 class OperationsSummarySchema(BaseModel):
     spent_amount: float = Field(alias='spentAmount')
-    received_amount: float = Field(alias='recievedAmount')
+    received_amount: float = Field(alias='receivedAmount')
     cashback_amount: float = Field(alias='cashbackAmount')
 
 
