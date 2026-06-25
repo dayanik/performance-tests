@@ -8,3 +8,12 @@ wheels/
 
 # Virtual environments
 .venv
+
+# locust
+dumps
+locust_*.csv
+locust_*.json
+report.html
+
+# Mac OS
+.DS_Store
