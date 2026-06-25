@@ -12,6 +12,7 @@ dependencies = [
     "grpcio-tools>=1.81.1",
     "httpx>=0.28.1",
     "locust>=2.35.0",
+    "pydantic-settings>=2.14.2",
     "pydantic[email]>=2.13.4",
     "termcolor>=3.3.0",
     "uvicorn>=0.49.0",
