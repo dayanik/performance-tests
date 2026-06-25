@@ -6,31 +6,32 @@ from clients.http.gateway.client import (
     build_gateway_http_client,
     build_gateway_locust_http_client
 )
+from tools.routes import APIRoutes
 
 
 class OperationsGatewayHTTPClient(HTTPClient):
     def get_operation_api(self, operation_id: str) -> Response:
         return self.get(
-            f"/api/v1/operations/{operation_id}",
+            f"{APIRoutes.OPERATIONS}/{operation_id}",
             extensions=HTTPClientExtensions(
-                route='/api/v1/operations/{operation_id}'
+                route=f'{APIRoutes.OPERATIONS}/{{operation_id}}'
             )
         )
 
     def get_operation_receipt_api(self, operation_id: str) -> Response:
         return self.get(
-            f"/api/v1/operations/operation-receipt/{operation_id}",
+            f"{APIRoutes.OPERATIONS}/operation-receipt/{operation_id}",
             extensions=HTTPClientExtensions(
-                route="/api/v1/operations/operation-receipt/{operation_id}"
+                route=f"{APIRoutes.OPERATIONS}/operation-receipt/{{operation_id}}"
             )
         )
 
     def get_operations_api(self, query: GetOperationsQuerySchema) -> Response:
         return self.get(
-            "/api/v1/operations", 
+            f"{APIRoutes.OPERATIONS}", 
             params=QueryParams(**query.model_dump(by_alias=True)),
             extensions=HTTPClientExtensions(
-                route='/api/v1/operations'
+                route=f'{APIRoutes.OPERATIONS}'
             )
         )
 
@@ -39,10 +40,10 @@ class OperationsGatewayHTTPClient(HTTPClient):
             query: GetOperationsSummaryQuerySchema
         ) -> Response:
         return self.get(
-            "/api/v1/operations/operations-summary", 
+            f"{APIRoutes.OPERATIONS}/operations-summary", 
             params=QueryParams(**query.model_dump(by_alias=True)),
             extensions=HTTPClientExtensions(
-                route='/api/v1/operations/operations-summary'
+                route=f'{APIRoutes.OPERATIONS}/operations-summary'
             )
         )
 
@@ -51,7 +52,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakeFeeOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-fee-operation", 
+            f"{APIRoutes.OPERATIONS}/make-fee-operation", 
             json=request.model_dump(by_alias=True)
         )
 
@@ -60,7 +61,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakeTopUpOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-top-up-operation", 
+            f"{APIRoutes.OPERATIONS}/make-top-up-operation", 
             json=request.model_dump(by_alias=True)
         )
 
@@ -69,7 +70,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakeCashbackOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-cashback-operation", 
+            f"{APIRoutes.OPERATIONS}/make-cashback-operation", 
             json=request.model_dump(by_alias=True)
         )
 
@@ -78,7 +79,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakeTransferOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-transfer-operation", 
+            f"{APIRoutes.OPERATIONS}/make-transfer-operation", 
             json=request.model_dump(by_alias=True)
         )
 
@@ -87,7 +88,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakePurchaseOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-purchase-operation", 
+            f"{APIRoutes.OPERATIONS}/make-purchase-operation", 
             json=request.model_dump(by_alias=True)
         )
 
@@ -96,7 +97,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakeBillPaymentOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-bill-payment-operation", 
+            f"{APIRoutes.OPERATIONS}/make-bill-payment-operation", 
             json=request.model_dump(by_alias=True)
         )
 
@@ -105,7 +106,7 @@ class OperationsGatewayHTTPClient(HTTPClient):
             request: MakeCashWithdrawalOperationRequestSchema
         ) -> Response:
         return self.post(
-            "/api/v1/operations/make-cash-withdrawal-operation", 
+            f"{APIRoutes.OPERATIONS}/make-cash-withdrawal-operation", 
             json=request.model_dump(by_alias=True)
         )
 
