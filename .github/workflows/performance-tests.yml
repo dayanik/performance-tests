@@ -87,9 +87,9 @@ jobs:
         working-directory: performance-qa-engineer-course
     
   publish-report:
-    runs-on: ubuntu-latest
-    needs: run-tests
     if: always()
+    needs: [run-tests]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     
     # 1. Скачивание артефактов
@@ -104,10 +104,10 @@ jobs:
         uses: actions/download-artifact@v5
         with:
           name: reports-artifact
+          path: reports
 
       # 2. Деплой HTML-отчёта в GitHub Pages, чтобы можно было посмотреть результаты в браузере
       - name: Deploy HTML report to GitHub Pages
-        if: always()
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}  # Авторизация для push в gh-pages
